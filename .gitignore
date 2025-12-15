@@ -1,0 +1,12 @@
+# File generato durante il build (non committare)
+config.js
+
+# File di sistema
+.DS_Store
+Thumbs.db
+
+# Netlify
+.netlify/
+
+# Node modules (se usi npm localmente)
+node_modules/

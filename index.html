@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracker Lavoro & Caffè</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="time"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="time"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .coffee-counter {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .coffee-display {
+            font-size: 48px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .coffee-count {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .coffee-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-add {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-remove {
+            background: #f43f5e;
+            color: white;
+        }
+
+        .btn-remove:hover {
+            background: #e11d48;
+            transform: translateY(-2px);
+        }
+
+        .btn-save, .btn-auth {
+            width: 100%;
+            background: #10b981;
+            color: white;
+            margin-top: 25px;
+            padding: 15px;
+        }
+
+        .btn-save:hover, .btn-auth:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .history {
+            margin-top: 30px;
+            border-top: 2px solid #e0e0e0;
+            padding-top: 20px;
+        }
+
+        .history h2 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .history-date {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .history-details {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        .current-date {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #10b981;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .nav-tab:hover {
+            background: #f8f9fa;
+            color: #667eea;
+        }
+
+        .nav-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .stat-sublabel {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .btn-pay {
+            width: 100%;
+            background: #f59e0b;
+            color: white;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-pay:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .backup-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .backup-section h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .backup-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .btn-export,
+        .btn-import {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-export {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-export:hover {
+            background: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        .btn-import {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .btn-import:hover {
+            background: #7c3aed;
+            transform: translateY(-2px);
+        }
+
+        .btn-logout {
+            width: 100%;
+            background: #ef4444;
+            color: white;
+            padding: 12px;
+            margin-top: 20px;
+        }
+
+        .btn-logout:hover {
+            background: #dc2626;
+        }
+
+        .auth-toggle {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .auth-toggle a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .config-warning {
+            background: #fef3c7;
+            border: 2px solid #fbbf24;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #92400e;
+        }
+
+        .config-warning strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 500px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="authTab" class="tab-content active">
+            <h1>☕ Work Tracker</h1>
+            
+            <div class="config-warning" id="configWarning" style="display: none;">
+                <strong>⚠️ Configurazione mancante!</strong>
+                Crea il file config.js con le tue credenziali Supabase.
+            </div>
+
+            <div id="loginForm">
+                <div class="input-group">
+                    <label for="loginEmail">Email</label>
+                    <input type="email" id="loginEmail" placeholder="tua@email.com">
+                </div>
+                <div class="input-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••">
+                </div>
+                <button class="btn-auth" onclick="login()">🔓 Accedi</button>
+                <div class="auth-toggle">
+                    Non hai un account? <a onclick="toggleAuthForm()">Registrati</a>
+                </div>
+            </div>
+
+            <div id="registerForm" style="display: none;">
+                <div class="input-group">
+                    <label for="registerEmail">Email</label>
+                    <input type="email" id="registerEmail" placeholder="tua@email.com">
+                </div>
+                <div class="input-group">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" placeholder="Minimo 8 caratteri">
+                </div>
+                <button class="btn-auth" onclick="register()">✍️ Registrati</button>
+                <div class="auth-toggle">
+                    Hai già un account? <a onclick="toggleAuthForm()">Accedi</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="mainApp" style="display: none;">
+            <h1>☕ Tracker Lavoro & Caffè</h1>
+            
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showTab('home')">🏠 Home</button>
+                <button class="nav-tab" onclick="showTab('stats')">📊 Statistiche</button>
+            </div>
+
+            <div id="homeTab" class="tab-content active">
+                <div class="current-date" id="currentDate"></div>
+
+                <div class="input-group">
+                    <label for="entryTime">🕐 Orario di Entrata</label>
+                    <input type="time" id="entryTime" value="">
+                </div>
+
+                <div class="input-group">
+                    <div class="coffee-counter">
+                        <label>☕ Caffè di Oggi</label>
+                        <div class="coffee-display">
+                            <span class="coffee-count" id="coffeeCount">0</span>
+                            <span>☕</span>
+                        </div>
+                        <div class="coffee-buttons">
+                            <button class="btn-remove" onclick="decrementCoffee()">➖ Rimuovi</button>
+                            <button class="btn-add" onclick="incrementCoffee()">➕ Aggiungi</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-save" onclick="saveEntry()">💾 Salva Giornata</button>
+
+                <div class="history">
+                    <h2>📊 Storico</h2>
+                    <div id="historyContainer"></div>
+                </div>
+            </div>
+
+            <div id="statsTab" class="tab-content">
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-icon">⏰</div>
+                        <div class="stat-label">Orario Medio di Entrata</div>
+                        <div class="stat-value" id="avgEntryTime">--:--</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⚠️</div>
+                        <div class="stat-label">Giorni oltre le 9:05</div>
+                        <div class="stat-value" id="lateCount">0</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">☕</div>
+                        <div class="stat-label">Caffè Non Pagati</div>
+                        <div class="stat-value" id="unpaidCoffees">0</div>
+                        <div class="stat-sublabel" id="unpaidCost">€ 0.00</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-label">Caffè Totali Pagati</div>
+                        <div class="stat-value" id="totalPaidCoffees">0</div>
+                        <div class="stat-sublabel" id="totalPaidCost">€ 0.00</div>
+                    </div>
+                </div>
+
+                <button class="btn-pay" onclick="payCoffees()">💳 Paga Caffè</button>
+
+                <div class="backup-section">
+                    <h3>💾 Backup Dati</h3>
+                    <div class="backup-buttons">
+                        <button class="btn-export" onclick="exportData()">📥 Esporta Dati</button>
+                        <button class="btn-import" onclick="document.getElementById('importFile').click()">📤 Importa Dati</button>
+                        <input type="file" id="importFile" accept=".json" style="display: none" onchange="importData(event)">
+                    </div>
+                </div>
+
+                <button class="btn-logout" onclick="logout()">🚪 Esci</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <!-- Carica configurazione -->
+    <script src="config.js"></script>
+    
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script src="app.js"></script>
+</body>
+</html>
