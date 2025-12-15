@@ -156,6 +156,25 @@ Controlla i log del build su Netlify:
    Key: eyJhbGciOiJIUzI1NiI...
 ```
 
+### ⚠️ Errore "Secrets scanning found secrets"
+
+Se vedi questo errore:
+```
+Secret env var "SUPABASE_KEY"'s value detected:
+  found value at line 6 in config.js
+```
+
+**È NORMALE!** Il file `netlify.toml` include già la soluzione:
+```toml
+[build.environment]
+  SECRETS_SCAN_OMIT_PATHS = "config.js"
+```
+
+Questo dice a Netlify di ignorare `config.js` durante la scansione dei segreti, perché:
+- È il file che contiene le credenziali di proposito
+- La `anon key` di Supabase è pubblica e sicura
+- Row Level Security protegge i dati
+
 Se vedi errori:
 ```
 ❌ ERRORE: Variabili d'ambiente mancanti!
